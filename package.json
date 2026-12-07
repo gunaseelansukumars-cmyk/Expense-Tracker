@@ -1,0 +1,17 @@
+{
+  "name": "personal-expense-tracker",
+  "version": "1.0.0",
+  "description": "Full-stack personal expense tracker with SQLite persistence, REST CRUD API, category filtering, and monthly summary charts.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "node --no-warnings --watch src/server.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personal Expense &amp; Budget Tracker — track daily expenses, upload receipts, set monthly budgets, and visualize spending." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Personal Expense &amp; Budget Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (Milestone 9) -->
+  <div id="auth-view" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="logo-mark" aria-hidden="true">₹</div>
+        <div>
+          <h1>Expense &amp; Budget Tracker</h1>
+          <p class="subtitle">Sign in to manage your personal expenses, receipts, budgets, and charts.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" type="button" class="auth-tab active" role="tab" aria-selected="true">
+          Log In
+        </button>
+        <button id="tab-signup" type="button" class="auth-tab" role="tab" aria-selected="false">
+          Sign Up
+        </button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <div id="auth-name-group" class="field-group hidden">
+          <label for="auth-name">Full Name</label>
+          <input id="auth-name" type="text" placeholder="e.g., Priya Sharma" autocomplete="name" />
+        </div>
+
+        <div class="field-group">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field-group">
+          <label for="auth-password">Password</label>
+          <input
+            id="auth-password"
+            type="password"
+            placeholder="Minimum 6 characters"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div id="auth-error" class="form-error hidden" role="alert"></div>
+
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-block">
+          Log In
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <div class="auth-alt-actions">
+        <button id="google-auth-btn" type="button" class="btn btn-ghost btn-block">
+          <span class="google-g" aria-hidden="true">G</span>
+          Continue with Google
+        </button>
+        <button id="demo-login-btn" type="button" class="btn btn-secondary btn-block">
+          Try Demo Account (Pre-loaded Sample Data)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated App Shell -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-title-group">
+        <div class="logo-mark" aria-hidden="true">₹</div>
+        <div>
+          <h1>Personal Expense <span class="title-accent">Tracker.</span></h1>
+          <div class="subtitle-row">
+            <p class="subtitle">Daily expenses, receipts, monthly budgets, and spending analytics.</p>
+            <span class="palette-dots" title="Polar White · Glacier Blue · Racing Red" aria-hidden="true">
+              <span class="p-dot p-dot--polar"></span>
+              <span class="p-dot p-dot--glacier"></span>
+              <span class="p-dot p-dot--red"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle-btn" type="button" class="theme-toggle-btn" aria-label="Toggle dark mode">
+          <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
+
+        <label class="currency-picker" aria-label="Display currency">
+          <span>Currency</span>
+          <select id="currency-select">
+            <option value="INR" selected>₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+          </select>
+        </label>
+
+        <div class="user-chip" id="user-chip">
+          <span class="user-avatar" id="user-avatar">U</span>
+          <div class="user-meta">
+            <strong id="user-display-name">User</strong>
+            <span id="user-display-email">user@example.com</span>
+          </div>
+          <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Budget Alerts Banner (Milestone 10) -->
+    <section id="budget-alerts-banner" class="alerts-banner hidden" aria-live="polite"></section>
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Spending overview">
+      <article class="kpi-card kpi-card--primary">
+        <span class="kpi-label" id="kpi-total-label">Total Spending</span>
+        <strong class="kpi-value" id="kpi-total-value">₹0.00</strong>
+        <span class="kpi-meta" id="kpi-total-meta">0 expenses</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-month-label">This Month</span>
+        <strong class="kpi-value" id="kpi-month-value">₹0.00</strong>
+        <span class="kpi-meta" id="kpi-month-meta">0 expenses this month</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Top Category</span>
+        <strong class="kpi-value" id="kpi-top-category">—</strong>
+        <span class="kpi-meta" id="kpi-top-meta">No spending recorded</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-budget-label">Monthly Budget Remaining</span>
+        <strong class="kpi-value" id="kpi-budget-value">Not set</strong>
+        <span class="kpi-meta" id="kpi-budget-meta">Set a monthly limit below</span>
+      </article>
+    </section>
+
+    <!-- Main Workspace: Form + Expense List -->
+    <main class="main-grid">
+      <!-- Left: Add / Edit Expense Form -->
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Add Expense</h2>
+          <span id="form-mode-badge" class="mode-badge hidden">Editing</span>
+        </div>
+
+        <form id="expense-form" novalidate>
+          <input type="hidden" id="expense-id" value="" />
+
+          <div class="field-group">
+            <label for="name-input">Expense Name <span class="required">*</span></label>
+            <input
+              id="name-input"
+              name="name"
+              type="text"
+              maxlength="120"
+              placeholder="e.g., Grocery &amp; Lunch, Metro Pass"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="amount-input">Amount <span class="required">*</span></label>
+            <div class="input-with-prefix">
+              <span class="input-prefix" id="amount-currency-prefix">₹</span>
+              <input
+                id="amount-input"
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="category-input">Category <span class="required">*</span></label>
+              <select id="category-input" name="category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="date-input">Date <span class="required">*</span></label>
+              <input id="date-input" name="date" type="date" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="note-input">Optional Note</label>
+            <textarea
+              id="note-input"
+              name="note"
+              rows="2"
+              maxlength="200"
+              placeholder="Details, vendor, or context..."
+            ></textarea>
+            <div class="field-hint">
+              <span id="note-char-count">0 / 200</span>
+            </div>
+          </div>
+
+          <!-- Receipt Upload (Milestone 8) -->
+          <div class="field-group">
+            <label for="receipt-file-input">Receipt / Bill Attachment <span class="optional">(JPG, PNG, WEBP, PDF · max 5 MB)</span></label>
+            <div class="receipt-upload-box">
+              <input
+                id="receipt-file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+              />
+              <div id="receipt-attached-bar" class="receipt-attached-bar hidden">
+                <span id="receipt-attached-name" class="receipt-attached-name">receipt.jpg</span>
+                <div class="receipt-attached-actions">
+                  <button id="receipt-preview-btn" type="button" class="btn btn-ghost btn-sm">View</button>
+                  <button id="receipt-remove-btn" type="button" class="btn btn-ghost btn-sm danger-text">Remove</button>
+                </div>
+              </div>
+              <div id="receipt-upload-status" class="receipt-upload-status hidden"></div>
+            </div>
+          </div>
+
+          <div id="form-error" class="form-error hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button id="submit-btn" type="submit" class="btn btn-primary">
+              Add Expense
+            </button>
+            <button id="cancel-edit-btn" type="button" class="btn btn-secondary hidden">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Filter Controls + Expense List -->
+      <section class="panel list-panel" aria-labelledby="list-heading">
+        <div class="panel-header list-header">
+          <div>
+            <h2 id="list-heading">Expenses</h2>
+            <p class="panel-subtitle" id="list-subtitle">Showing all recorded expenses</p>
+          </div>
+          <div class="list-header-actions">
+            <div class="list-total-pill">
+              <span>Filtered Total:</span>
+              <strong id="list-filtered-total">₹0.00</strong>
+            </div>
+            <button id="export-csv-btn" type="button" class="btn btn-ghost btn-sm" title="Download filtered expenses as CSV">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <div class="category-pills" id="category-pills" role="group" aria-label="Filter by category"></div>
+
+          <div class="filter-controls-row">
+            <label class="filter-select-wrap">
+              <span>Month</span>
+              <select id="month-filter" aria-label="Filter by month">
+                <option value="">All Months</option>
+              </select>
+            </label>
+
+            <label class="filter-search-wrap">
+              <span class="sr-only">Search expenses</span>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search name, note, or category..."
+                aria-label="Search expenses"
+              />
+            </label>
+
+            <button id="clear-filters-btn" type="button" class="btn btn-ghost btn-sm hidden">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div id="expense-list-container" class="expense-list-container">
+          <ul id="expense-list" class="expense-list" aria-live="polite"></ul>
+
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">🧾</div>
+            <h3 id="empty-title">No expenses yet</h3>
+            <p id="empty-desc">
+              Add your first daily expense using the form on the left.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Milestone 10: Monthly Budgets & Progress Bars -->
+    <section class="panel budgets-section" aria-labelledby="budgets-heading">
+      <div class="panel-header budgets-header">
+        <div>
+          <h2 id="budgets-heading">Monthly Budgets &amp; Alerts</h2>
+          <p class="panel-subtitle">
+            Set total and per-category limits. Alerts trigger at <strong>80%</strong> usage and when <strong>exceeded</strong>.
+          </p>
+        </div>
+        <div class="budget-toolbar">
+          <label class="filter-select-wrap">
+            <span>Budget Period</span>
+            <input id="budget-month-input" type="month" aria-label="Budget month" />
+          </label>
+          <button id="copy-prev-budget-btn" type="button" class="btn btn-ghost btn-sm">
+            Copy Previous Month
+          </button>
+          <button id="toggle-edit-budgets-btn" type="button" class="btn btn-secondary btn-sm">
+            Edit Budget Limits
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Budget Form -->
+      <form id="budgets-form" class="budgets-form hidden" novalidate>
+        <div class="budgets-edit-grid" id="budgets-edit-grid"></div>
+        <div class="budgets-form-actions">
+          <button type="submit" class="btn btn-primary btn-sm">Save Budget Limits</button>
+          <button id="cancel-budgets-btn" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Budget Progress Summary & Table -->
+      <div id="budgets-overview" class="budgets-overview"></div>
+    </section>
+
+    <!-- Milestone 11: Comprehensive Analytics & Charts -->
+    <section class="analytics-grid" aria-label="Analytics and visual charts">
+      <!-- 1. Donut Chart: Spending Share by Category -->
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Category Share (Donut)</h2>
+            <p class="panel-subtitle" id="category-chart-subtitle">Spending breakdown by category</p>
+          </div>
+        </div>
+        <div id="category-donut-body" class="category-chart-body"></div>
+      </article>
+
+      <!-- 2. Bar Chart: Spending by Category -->
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Spending by Category (Bar)</h2>
+            <p class="panel-subtitle">Absolute amounts across categories</p>
+          </div>
+        </div>
+        <div id="category-bar-body" class="chart-box"></div>
+      </article>
+
+      <!-- 3. Line Chart: Daily Spending Trend -->
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Daily Spending Trend (Line)</h2>
+            <p class="panel-subtitle" id="daily-trend-subtitle">Daily spending trajectory</p>
+          </div>
+        </div>
+        <div id="daily-line-body" class="chart-box"></div>
+      </article>
+
+      <!-- 4. Comparison Chart: This Month vs. Last Month -->
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>This Month vs. Last Month</h2>
+            <p class="panel-subtitle" id="comparison-subtitle">Month-over-month spending comparison</p>
+          </div>
+        </div>
+        <div id="comparison-chart-body" class="chart-box"></div>
+      </article>
+
+      <!-- 5. Monthly History Bar Chart -->
+      <article class="panel chart-panel chart-panel--wide">
+        <div class="panel-header">
+          <div>
+            <h2>Monthly Spending Summary</h2>
+            <p class="panel-subtitle">Click any month bar to filter expenses &amp; budgets for that month</p>
+          </div>
+        </div>
+        <div id="monthly-chart-body" class="monthly-chart-body"></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Receipt Preview Modal -->
+  <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Receipt Preview</h3>
+        <div class="modal-header-actions">
+          <a id="modal-open-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+            Open in New Tab
+          </a>
+          <button id="modal-close-btn" type="button" class="btn btn-secondary btn-sm">Close</button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
