@@ -1,6 +1,7 @@
-'use strict';
+import { createRequire } from 'node:module';
 
-const { createApp } = require('../src/server');
+const require = createRequire(import.meta.url);
+const { createApp } = require('../src/server.js');
 
 const isVercel = process.env.VERCEL === '1';
 const app = createApp({
@@ -8,11 +9,11 @@ const app = createApp({
   uploadsDir: isVercel ? '/tmp/expense-tracker-uploads' : undefined,
 });
 
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   app.server.emit('request', req, res);
-};
+}
 
-module.exports.config = {
+export const config = {
   api: {
     bodyParser: false,
   },
