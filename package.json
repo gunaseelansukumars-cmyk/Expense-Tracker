@@ -8,7 +8,7 @@
     "test": "node --no-warnings --test tests/*.test.js"
   },
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   },
   "dependencies": {
     "pg": "^8.23.1"

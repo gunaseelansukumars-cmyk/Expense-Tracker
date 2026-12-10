@@ -19,7 +19,7 @@ Full-stack Personal Expense & Budget Tracker implementing the full 11-milestone 
 
 ## Running Locally
 
-Requires Node.js >= 22.
+Requires Node.js 26.x.
 
 ```bash
 npm start
