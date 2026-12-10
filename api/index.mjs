@@ -5,7 +5,7 @@ const { createApp } = require('../src/server.js');
 
 const isVercel = process.env.VERCEL === '1';
 const app = createApp({
-  dbPath: isVercel && !process.env.DATABASE_URL ? '/tmp/expense-tracker.db' : undefined,
+  dbPath: process.env.DB_PATH || (isVercel && !process.env.DATABASE_URL ? '/tmp/expense-tracker.db' : undefined),
   uploadsDir: isVercel ? '/tmp/expense-tracker-uploads' : undefined,
 });
 

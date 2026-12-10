@@ -22,7 +22,7 @@ function createExpenseStore(options = {}) {
     });
   }
 
-  return createSqliteStore(options.dbPath || env.EXPENSE_DB_PATH || DEFAULT_DB_PATH);
+  return createSqliteStore(options.dbPath || env.DB_PATH || env.EXPENSE_DB_PATH || DEFAULT_DB_PATH);
 }
 
 module.exports = {

@@ -763,7 +763,7 @@ function createApp(options = {}) {
 if (require.main === module) {
   loadEnvFile();
   const port = Number(process.env.PORT) || 3000;
-  const host = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
+  const host = process.env.HOST || '0.0.0.0';
   const { server, store, storage, ready } = createApp();
 
   function shutdown(signal) {

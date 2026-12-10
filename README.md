@@ -25,7 +25,7 @@ Requires Node.js >= 22.
 npm start
 ```
 
-Open http://127.0.0.1:3000 in your browser.
+Open <http://127.0.0.1:3000> in your browser.
 
 ## Deploying Online for Users
 
@@ -36,12 +36,15 @@ The repository includes a Vercel serverless adapter and route configuration. Imp
 1. **Push this repository to GitHub** (`.gitignore` excludes `node_modules/`, `data/`, and `.env`).
 2. **Deploy with Render ([render.yaml](render.yaml))**:
    - Connect your GitHub repo in Render → Blueprints (`New +` → `Blueprint`).
-   - Render provisions both the Node web service (`healthCheckPath: /api/health`) and a PostgreSQL database (`DATABASE_URL`).
+   - Render provisions the Node web service, PostgreSQL database (`DATABASE_URL`), and `/api/health` check. Render supplies `PORT`; the server binds to `0.0.0.0`.
 3. **Deploy with Railway ([railway.toml](railway.toml)) or Docker ([Dockerfile](Dockerfile))**:
-   - Railway builds via `Dockerfile` and runs healthchecks on `/api/health`.
-   - Attach a PostgreSQL database (`DATABASE_URL`) and configure Cloudinary or S3 environment variables for persistent cloud receipt storage.
+   - Railway builds via `Dockerfile`, supplies `PORT`, and runs healthchecks on `/api/health`.
+   - Attach PostgreSQL and set `DATABASE_URL`; set `PGSSLMODE=require` if required by the provider. Configure Cloudinary or S3 variables for persistent receipt uploads.
 4. **Production `.env` checklist** (see [.env.example](.env.example)):
-   - `DATABASE_URL` + `PGSSLMODE=require`
+   - `DATABASE_URL` for persistent PostgreSQL data; Render's blueprint wires this automatically. Railway requires attaching PostgreSQL and referencing its connection URL.
+   - `PGSSLMODE=require` when required by the PostgreSQL provider.
+   - `DB_PATH` only when intentionally using SQLite; defaults to `./data/expenses.db`. Attach persistent storage at that path or SQLite data may be lost on redeploy.
+   - `PORT` is supplied by Render/Railway. `HOST` defaults to `0.0.0.0`; neither normally needs to be set manually.
    - `CLOUDINARY_*` or `S3_*` for persistent receipt uploads across restarts
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://your-domain.com/api/auth/google/callback`
    - `ENABLE_DEMO_LOGIN=false` (optional, if you want private signups only)

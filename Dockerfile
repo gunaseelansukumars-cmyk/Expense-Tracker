@@ -5,6 +5,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOST=0.0.0.0
+ENV DB_PATH=/app/data/expenses.db
 
 COPY package*.json ./
 RUN npm ci --omit=dev
@@ -13,6 +14,8 @@ COPY src ./src
 COPY public ./public
 
 RUN mkdir -p /app/data/uploads
+
+VOLUME ["/app/data"]
 
 EXPOSE 3000
 
