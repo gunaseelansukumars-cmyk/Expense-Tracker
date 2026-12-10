@@ -29,6 +29,10 @@ Open http://127.0.0.1:3000 in your browser.
 
 ## Deploying Online for Users
 
+### Vercel
+
+The repository includes a Vercel serverless adapter and route configuration. Import the GitHub repository into Vercel. For persistent user data, add `DATABASE_URL` and `PGSSLMODE=require` in Project Settings → Environment Variables, then redeploy. Without PostgreSQL, the app uses temporary SQLite under `/tmp`, which may be cleared between function instances. Configure Cloudinary or S3 environment variables for persistent receipt uploads; local uploads on Vercel are also temporary.
+
 1. **Push this repository to GitHub** (`.gitignore` excludes `node_modules/`, `data/`, and `.env`).
 2. **Deploy with Render ([render.yaml](render.yaml))**:
    - Connect your GitHub repo in Render → Blueprints (`New +` → `Blueprint`).
